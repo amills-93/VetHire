@@ -1,0 +1,411 @@
+import { calculateResumeScore, type ScoreResult } from '~/utils/score'
+
+export type SuggestionStatus = 'pending' | 'accepted' | 'edited' | 'skipped'
+
+export interface ResumeBullet {
+  id: string
+  original: string
+  current: string
+}
+
+export interface ResumeSection {
+  id: string
+  title: string
+  bullets: ResumeBullet[]
+}
+
+export interface ResumeSuggestion {
+  id: string
+  bulletId: string
+  category: string
+  original: string
+  suggested: string
+  why: string
+  impact: number
+  status: SuggestionStatus
+}
+
+export interface SavedJob {
+  id: string
+  title: string
+  company: string
+  location?: string
+  salary?: string
+  match?: number
+  url?: string
+  dateAdded?: string
+}
+
+export interface ResumeSnapshot {
+  fileName: string
+  targetRole: string
+  hasUploaded: boolean
+  sections: ResumeSection[]
+  suggestions: ResumeSuggestion[]
+  addedKeywords: string[]
+  savedJobs: SavedJob[]
+}
+
+const STORAGE_KEY = 'vethire_resume_store_v1'
+
+function getDefaultSections(): ResumeSection[] {
+  return [
+    {
+      id: 'profile',
+      title: 'Professional Profile',
+      bullets: [
+        {
+          id: 'b-profile',
+          original: 'IT and cybersecurity operations leader with 18 years of experience running secure enterprise networks...',
+          current: 'Senior Infrastructure & Security Director with 18+ years leading enterprise network operations and federal compliance.'
+        }
+      ]
+    },
+    {
+      id: 'competencies',
+      title: 'Core Competencies',
+      bullets: [
+        {
+          id: 'b-competencies',
+          original: 'RMF / eMASS / ATO Pkgs • ACAS / HBSS-ESS / JRSS • DISA TSR / TSO Lifecycle • DCO-IDM / Hunt / CLEAR • CCRI / CSSP / KT-C • NIPR / SIPR / JWICS • TBMCS / GCCS-AF / AMHS • DoD 8140 IAT III / IAM II • COMSEC / KG-175 / TACLANE',
+          current: 'RMF / eMASS / ATO Pkgs • ACAS / HBSS-ESS / JRSS • DISA TSR / TSO Lifecycle • DCO-IDM / Hunt / CLEAR • CCRI / CSSP / KT-C • NIPR / SIPR / JWICS • TBMCS / GCCS-AF / AMHS • DoD 8140 IAT III / IAM II • COMSEC / KG-175 / TACLANE'
+        }
+      ]
+    },
+    {
+      id: 'experience',
+      title: 'Experience',
+      bullets: [
+        {
+          id: 'b-exp-title',
+          original: 'Network Operations Manager (Flight Chief), U.S. Air Force Cyber Operations',
+          current: 'Director of Network Operations & Infrastructure | USAF Cyber Operations'
+        },
+        {
+          id: 'b-exp-1',
+          original: 'Led 47-member flight sustaining AFNET backbone (NIPR/SIPR/JWICS) for 186 GSUs across 9 MAJCOMs; 99.997% uptime.',
+          current: 'Led 47-member flight sustaining AFNET backbone (NIPR/SIPR/JWICS) for 186 GSUs across 9 MAJCOMs; 99.997% uptime.'
+        },
+        {
+          id: 'b-exp-2',
+          original: 'Oversaw TCNO/MTO/CTO compliance; closed 2,300+ IAVAs/IAVBs within suspense.',
+          current: 'Oversaw TCNO/MTO/CTO compliance; closed 2,300+ IAVAs/IAVBs within suspense.'
+        },
+        {
+          id: 'b-exp-3',
+          original: 'Authored RMF packages for 14 enclaves via eMASS; achieved full ATO from AO with zero CAT I findings at CCRI.',
+          current: 'Authored RMF packages for 14 enclaves via eMASS; achieved full ATO from AO with zero CAT I findings at CCRI.'
+        },
+        {
+          id: 'b-exp-4',
+          original: 'Drove ACC/AFCYBER NOSC transition to SDN-based architecture; recognized by 16 AF/CC.',
+          current: 'Drove ACC/AFCYBER NOSC transition to SDN-based architecture; recognized by 16 AF/CC.'
+        },
+        {
+          id: 'b-exp-5',
+          original: 'Rated 7 TSgts/SSgts on EPBs/ACAs; 3x SNCO selected for SNCOA in-residence.',
+          current: 'Rated 7 TSgts/SSgts on EPBs/ACAs; 3x SNCO selected for SNCOA in-residence.'
+        }
+      ]
+    }
+  ]
+}
+
+function getDefaultSuggestions(): ResumeSuggestion[] {
+  return [
+    {
+      id: 'sug-1',
+      bulletId: 'b-profile',
+      category: 'Clarify target title',
+      original: 'IT and cybersecurity operations leader with 18 years of experience running secure enterprise networks...',
+      suggested: 'Senior Infrastructure & Security Director with 18+ years leading enterprise network operations and federal compliance.',
+      why: 'Civilian recruiters search for industry titles rather than broad military descriptions.',
+      impact: 6,
+      status: 'accepted'
+    },
+    {
+      id: 'sug-2',
+      bulletId: 'b-exp-title',
+      category: 'Translate rank to civilian leadership',
+      original: 'Network Operations Manager (Flight Chief), U.S. Air Force Cyber Operations',
+      suggested: 'Director of Network Operations & Infrastructure | USAF Cyber Operations',
+      why: 'Flight Chief is a military tier; framing as Director matches civilian executive parity.',
+      impact: 5,
+      status: 'accepted'
+    },
+    {
+      id: 'sug-3',
+      bulletId: 'b-exp-1',
+      category: 'Add measurable results',
+      original: 'Led 47-member flight sustaining AFNET backbone (NIPR/SIPR/JWICS) for 186 GSUs across 9 MAJCOMs; 99.997% uptime.',
+      suggested: 'Managed a 47-person team running a secure enterprise network for 186 sites across 9 regional commands, keeping 99.997% uptime.',
+      why: 'Your numbers are strong. The acronyms around them hide them. Team size, site count, and uptime are what a hiring manager scans for.',
+      impact: 7,
+      status: 'pending'
+    },
+    {
+      id: 'sug-4',
+      bulletId: 'b-exp-3',
+      category: 'Clarify compliance frameworks',
+      original: 'Authored RMF packages for 14 enclaves via eMASS; achieved full ATO from AO with zero CAT I findings at CCRI.',
+      suggested: 'Wrote NIST RMF security authorization packages for 14 networks and passed federal cybersecurity inspections with zero critical findings.',
+      why: 'Civilian teams understand NIST RMF and audit compliance; military acronyms like eMASS and CCRI are obscure in private sector.',
+      impact: 6,
+      status: 'pending'
+    },
+    {
+      id: 'sug-5',
+      bulletId: 'b-exp-5',
+      category: 'Civilianize staff appraisals',
+      original: 'Rated 7 TSgts/SSgts on EPBs/ACAs; 3x SNCO selected for SNCOA in-residence.',
+      suggested: 'Wrote annual performance reviews for 7 supervisors and mentored 3 team members into senior leadership programs.',
+      why: 'EPBs and SNCOA are jargon. People leadership and career coaching resonate with every hiring director.',
+      impact: 4,
+      status: 'pending'
+    }
+  ]
+}
+
+function getDefaultSavedJobs(): SavedJob[] {
+  return [
+    {
+      id: 'job-1',
+      title: 'IT Operations Manager',
+      company: 'Northline Health',
+      location: 'Dallas, TX (Hybrid)',
+      salary: '$105k – $130k',
+      match: 69,
+      url: 'https://www.linkedin.com/jobs/view/4012876543'
+    }
+  ]
+}
+
+function createInitialState(): ResumeSnapshot {
+  return {
+    fileName: 'Resume_Doe_USAF_3D1X2.pdf',
+    targetRole: 'IT / Cybersecurity Management',
+    hasUploaded: false,
+    sections: getDefaultSections(),
+    suggestions: getDefaultSuggestions(),
+    addedKeywords: [],
+    savedJobs: getDefaultSavedJobs()
+  }
+}
+
+export function useResume() {
+  const state = useState<ResumeSnapshot>('resume_state', () => createInitialState())
+  const history = useState<ResumeSnapshot[]>('resume_history', () => [])
+  const isInitialized = useState<boolean>('resume_store_initialized', () => false)
+
+  const saveToStorage = () => {
+    if (import.meta.client) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.value))
+        localStorage.setItem('resume_uploaded', state.value.hasUploaded ? 'true' : 'false')
+      } catch (err) {
+        console.warn('Failed to save resume state to localStorage', err)
+      }
+    }
+  }
+
+  const loadFromStorage = () => {
+    if (import.meta.client) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+        if (raw) {
+          const parsed = JSON.parse(raw)
+          if (parsed && typeof parsed === 'object') {
+            state.value = {
+              fileName: parsed.fileName || state.value.fileName,
+              targetRole: parsed.targetRole || state.value.targetRole,
+              hasUploaded: parsed.hasUploaded ?? (localStorage.getItem('resume_uploaded') === 'true'),
+              sections: Array.isArray(parsed.sections) ? parsed.sections : getDefaultSections(),
+              suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : getDefaultSuggestions(),
+              addedKeywords: Array.isArray(parsed.addedKeywords) ? parsed.addedKeywords : [],
+              savedJobs: Array.isArray(parsed.savedJobs) ? parsed.savedJobs : getDefaultSavedJobs()
+            }
+          }
+        } else {
+          // If no full store yet, check legacy resume_uploaded flag
+          if (localStorage.getItem('resume_uploaded') === 'true') {
+            state.value.hasUploaded = true
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to load resume state from localStorage', err)
+      }
+    }
+  }
+
+  // Initialize store from localStorage once on client
+  if (import.meta.client && !isInitialized.value) {
+    loadFromStorage()
+    isInitialized.value = true
+  }
+
+  // Record a snapshot into undo history before applying mutations
+  const recordHistory = () => {
+    const clone: ResumeSnapshot = JSON.parse(JSON.stringify(state.value))
+    history.value.push(clone)
+    // Keep maximum 20 history states
+    if (history.value.length > 20) {
+      history.value.shift()
+    }
+  }
+
+  const undo = () => {
+    if (history.value.length > 0) {
+      const previous = history.value.pop()
+      if (previous) {
+        state.value = previous
+        saveToStorage()
+      }
+    }
+  }
+
+  const canUndo = computed(() => history.value.length > 0)
+
+  // Suggestion actions
+  const updateBulletWithSuggestion = (bulletId: string, newText: string) => {
+    for (const section of state.value.sections) {
+      const bullet = section.bullets.find(b => b.id === bulletId)
+      if (bullet) {
+        bullet.current = newText
+        return
+      }
+    }
+  }
+
+  const revertBulletToOriginal = (bulletId: string) => {
+    for (const section of state.value.sections) {
+      const bullet = section.bullets.find(b => b.id === bulletId)
+      if (bullet) {
+        bullet.current = bullet.original
+        return
+      }
+    }
+  }
+
+  const acceptSuggestion = (id: string) => {
+    recordHistory()
+    const sug = state.value.suggestions.find(s => s.id === id)
+    if (sug) {
+      sug.status = 'accepted'
+      updateBulletWithSuggestion(sug.bulletId, sug.suggested)
+      saveToStorage()
+    }
+  }
+
+  const editSuggestion = (id: string, customText: string) => {
+    recordHistory()
+    const sug = state.value.suggestions.find(s => s.id === id)
+    if (sug && customText?.trim()) {
+      sug.suggested = customText.trim()
+      sug.status = 'edited'
+      updateBulletWithSuggestion(sug.bulletId, customText.trim())
+      saveToStorage()
+    }
+  }
+
+  const skipSuggestion = (id: string) => {
+    recordHistory()
+    const sug = state.value.suggestions.find(s => s.id === id)
+    if (sug) {
+      sug.status = 'skipped'
+      revertBulletToOriginal(sug.bulletId)
+      saveToStorage()
+    }
+  }
+
+  const setHasUploaded = (val: boolean) => {
+    recordHistory()
+    state.value.hasUploaded = val
+    saveToStorage()
+  }
+
+  const setFile = (fileName: string, targetRole?: string) => {
+    recordHistory()
+    state.value.fileName = fileName
+    if (targetRole) {
+      state.value.targetRole = targetRole
+    }
+    state.value.hasUploaded = true
+    saveToStorage()
+  }
+
+  const setTargetRole = (role: string) => {
+    recordHistory()
+    state.value.targetRole = role
+    saveToStorage()
+  }
+
+  const addKeywords = (newKeywords: string[]) => {
+    recordHistory()
+    for (const kw of newKeywords) {
+      if (!state.value.addedKeywords.includes(kw)) {
+        state.value.addedKeywords.push(kw)
+      }
+    }
+    saveToStorage()
+  }
+
+  const saveJob = (job: SavedJob) => {
+    recordHistory()
+    const existingIdx = state.value.savedJobs.findIndex(j => j.id === job.id || j.title === job.title)
+    if (existingIdx >= 0) {
+      state.value.savedJobs[existingIdx] = job
+    } else {
+      state.value.savedJobs.push(job)
+    }
+    saveToStorage()
+  }
+
+  const removeSavedJob = (jobId: string) => {
+    recordHistory()
+    state.value.savedJobs = state.value.savedJobs.filter(j => j.id !== jobId)
+    saveToStorage()
+  }
+
+  const resetResume = () => {
+    recordHistory()
+    state.value = createInitialState()
+    saveToStorage()
+  }
+
+  // Dynamic score computed from state
+  const score = computed<ScoreResult>(() => {
+    return calculateResumeScore(state.value)
+  })
+
+  const allReviewed = computed(() => {
+    return state.value.suggestions.every(s => s.status !== 'pending')
+  })
+
+  return {
+    state,
+    fileName: computed(() => state.value.fileName),
+    targetRole: computed(() => state.value.targetRole),
+    hasUploaded: computed(() => state.value.hasUploaded),
+    sections: computed(() => state.value.sections),
+    suggestions: computed(() => state.value.suggestions),
+    addedKeywords: computed(() => state.value.addedKeywords),
+    savedJobs: computed(() => state.value.savedJobs),
+    history,
+    canUndo,
+    score,
+    allReviewed,
+    acceptSuggestion,
+    editSuggestion,
+    skipSuggestion,
+    setHasUploaded,
+    setFile,
+    setTargetRole,
+    addKeywords,
+    saveJob,
+    removeSavedJob,
+    resetResume,
+    undo,
+    loadFromStorage,
+    saveToStorage
+  }
+}
