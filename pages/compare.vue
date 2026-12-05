@@ -43,6 +43,20 @@
                 Recruiter active this week
               </span>
             </div>
+
+            <div class="pt-2">
+              <a
+                :href="jobUrl || 'https://www.linkedin.com/jobs/view/4012876543'"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 w-full bg-white border border-black hover:bg-vh-gray-light text-black py-2.5 px-4 text-xs font-bold transition-colors cursor-pointer"
+              >
+                <span>View Job Posting</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </div>
           </div>
         </div>
 
