@@ -10,7 +10,7 @@
 
         <div class="space-y-2">
           <h1 class="text-lg font-bold">
-            Authenticated as Jane Doe
+            Authenticated as {{ name }}
           </h1>
           <p class="text-xs text-neutral-600">
             Welcome to VetHire. Your session is active.
@@ -29,4 +29,7 @@
 </template>
 
 <script setup>
+import { useUser } from '~/composables/useUser'
+
+const { name } = useUser()
 </script>

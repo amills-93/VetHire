@@ -142,13 +142,26 @@
 </template>
 
 <script setup>
+import { useResume } from '~/composables/useResume'
+
 useHead({
   title: 'VetHire - Compare to a Job Listing'
 })
 
+const resumeStore = useResume()
+
 const jobUrl = ref('https://www.linkedin.com/jobs/view/4012876543')
 const addedKeywords = ref(false)
 const saved = ref(false)
+
+onMounted(() => {
+  if (resumeStore.addedKeywords.value && resumeStore.addedKeywords.value.length > 0) {
+    addedKeywords.value = true
+  }
+  if (resumeStore.savedJobs.value && resumeStore.savedJobs.value.some(j => j.title === 'IT Operations Manager')) {
+    saved.value = true
+  }
+})
 
 const alreadyOnResume = [
   'Team leadership',
@@ -172,10 +185,19 @@ const submitJob = () => {
 
 const addKeywords = () => {
   addedKeywords.value = true
+  resumeStore.addKeywords(missingFromResume)
 }
 
 const saveJob = () => {
   saved.value = true
-  localStorage.setItem('saved_job_title', 'IT Operations Manager')
+  resumeStore.saveJob({
+    id: 'job-1',
+    title: 'IT Operations Manager',
+    company: 'Northline Health',
+    location: 'Dallas, TX (Hybrid)',
+    salary: '$105k – $130k',
+    match: 69,
+    url: jobUrl.value
+  })
 }
 </script>

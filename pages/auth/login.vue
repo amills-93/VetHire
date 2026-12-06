@@ -74,14 +74,17 @@
 </template>
 
 <script setup>
-const email = ref('jane.doe@email.com')
-const password = ref('')
-const rememberMe = ref(false)
-const isLoading = ref(false)
+import { useUser } from '~/composables/useUser'
+
+const { loadFromStorage } = useUser()
 const router = useRouter()
 const route = useRoute()
 
 const registered = computed(() => route.query.registered === '1')
+const email = ref(route.query.email ? String(route.query.email) : 'jane.doe@email.com')
+const password = ref('')
+const rememberMe = ref(false)
+const isLoading = ref(false)
 
 const isFormValid = computed(() => {
   return email.value.trim().length > 0 && password.value.trim().length > 0
@@ -96,6 +99,7 @@ const handleLogin = async () => {
     })
     if (res?.token) {
       localStorage.setItem('authToken', res.token)
+      loadFromStorage()
     }
     router.push('/')
   } catch (err) {

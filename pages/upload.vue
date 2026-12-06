@@ -160,14 +160,17 @@
 </template>
 
 <script setup>
+import { useResume } from '~/composables/useResume'
+
 useHead({
   title: 'VetHire - Upload your resume'
 })
 
+const resumeStore = useResume()
 const fileInputRef = ref(null)
 const isDragging = ref(false)
 const selectedFile = ref(null)
-const selectedTarget = ref('IT / Cybersecurity Management')
+const selectedTarget = ref(resumeStore.targetRole.value || 'IT / Cybersecurity Management')
 const router = useRouter()
 
 const triggerFileInput = () => {
@@ -209,7 +212,8 @@ const resetFile = () => {
 }
 
 const uploadAndAnalyze = () => {
-  localStorage.setItem('resume_uploaded', 'true')
+  const fileName = selectedFile.value?.name || 'Resume_Doe_USAF_3D1X2.pdf'
+  resumeStore.setFile(fileName, selectedTarget.value)
   router.push('/review')
 }
 </script>
