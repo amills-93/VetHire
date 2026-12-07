@@ -75,7 +75,6 @@ export function calculateResumeScore(resume?: ResumeDataForScoring | null): Scor
     }
   }
 
-  // 1. Sections Present (Max: 20)
   const sections = resume.sections || []
   let sectionsScore = 0
   const sectionTitles = sections.map(s => (s.title || '').toLowerCase())
@@ -88,15 +87,11 @@ export function calculateResumeScore(resume?: ResumeDataForScoring | null): Scor
   if (hasExperience) sectionsScore += 6
   sectionsScore = Math.min(20, sectionsScore)
 
-  // 2. Quantified Bullets with numbers (Max: 25)
-  // Look for %, $, numbers, multipliers (e.g. 3x), or numbers with commas
   const allCurrentBullets = sections.flatMap(s => s.bullets?.map(b => b.current || '') || [])
   const metricRegex = /\b\d+(\.\d+)?%|\$\d+|\b\d{1,3}(,\d{3})+|\b\d+\+?\b|\b\d+x\b/i
   const bulletsWithMetrics = allCurrentBullets.filter(b => metricRegex.test(b))
-  // Award 5 points per metric bullet up to 25
   const metricsScore = Math.min(25, bulletsWithMetrics.length * 5)
 
-  // 3. Target-Role Keyword Coverage (Max: 30)
   const targetRole = resume.targetRole || 'IT / Cybersecurity Management'
   const targetKeywords = ROLE_KEYWORDS[targetRole] || DEFAULT_ROLE_KEYWORDS
   const combinedText = allCurrentBullets.join(' ').toLowerCase()
@@ -107,7 +102,7 @@ export function calculateResumeScore(resume?: ResumeDataForScoring | null): Scor
       matchedKeywords.add(kw)
     }
   }
-  // Also include explicitly added keywords
+
   if (resume.addedKeywords && Array.isArray(resume.addedKeywords)) {
     for (const ak of resume.addedKeywords) {
       if (combinedText.includes(ak.toLowerCase()) || ak.length > 0) {
@@ -115,11 +110,8 @@ export function calculateResumeScore(resume?: ResumeDataForScoring | null): Scor
       }
     }
   }
-  // Up to 30 points (approx 3 points per matched keyword)
   const keywordsScore = Math.min(30, matchedKeywords.size * 3)
 
-  // 4. Low Military Jargon / Demilitarized Tone (Max: 25)
-  // Start from 25, subtract points for remaining military jargon in current text
   const remainingJargonFound = new Set<string>()
   for (const jargon of COMMON_MILITARY_JARGON) {
     const regex = new RegExp(`\\b${jargon}\\b`, 'i')
@@ -128,7 +120,6 @@ export function calculateResumeScore(resume?: ResumeDataForScoring | null): Scor
     }
   }
 
-  // Deduct 2.5 points per remaining jargon word, starting from 25
   const jargonPenalty = remainingJargonFound.size * 2.5
   const jargonScore = Math.max(0, Math.min(25, Math.round(25 - jargonPenalty)))
 

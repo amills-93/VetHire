@@ -40,6 +40,10 @@ export interface ResumeSnapshot {
   fileName: string
   targetRole: string
   hasUploaded: boolean
+  candidateName?: string
+  contactInfo?: string
+  clearance?: string
+  rawText?: string
   sections: ResumeSection[]
   suggestions: ResumeSuggestion[]
   addedKeywords: string[]
@@ -185,6 +189,10 @@ function createInitialState(): ResumeSnapshot {
     fileName: 'Resume_Doe_USAF_3D1X2.pdf',
     targetRole: 'IT / Cybersecurity Management',
     hasUploaded: false,
+    candidateName: 'MSGT (E-7) JANE J. DOE, USAF',
+    contactInfo: 'San Antonio, TX | (210) 555-0133 | jane.doe@email.com',
+    clearance: 'TS/SCI w/ CI Poly | 18 YOS | Retirement eff. 1 Mar 27',
+    rawText: '',
     sections: getDefaultSections(),
     suggestions: getDefaultSuggestions(),
     addedKeywords: [],
@@ -219,6 +227,10 @@ export function useResume() {
               fileName: parsed.fileName || state.value.fileName,
               targetRole: parsed.targetRole || state.value.targetRole,
               hasUploaded: parsed.hasUploaded ?? (localStorage.getItem('resume_uploaded') === 'true'),
+              candidateName: parsed.candidateName || state.value.candidateName,
+              contactInfo: parsed.contactInfo || state.value.contactInfo,
+              clearance: parsed.clearance || state.value.clearance,
+              rawText: parsed.rawText || '',
               sections: Array.isArray(parsed.sections) ? parsed.sections : getDefaultSections(),
               suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : getDefaultSuggestions(),
               addedKeywords: Array.isArray(parsed.addedKeywords) ? parsed.addedKeywords : [],
@@ -226,7 +238,6 @@ export function useResume() {
             }
           }
         } else {
-          // If no full store yet, check legacy resume_uploaded flag
           if (localStorage.getItem('resume_uploaded') === 'true') {
             state.value.hasUploaded = true
           }
@@ -237,17 +248,14 @@ export function useResume() {
     }
   }
 
-  // Initialize store from localStorage once on client
   if (import.meta.client && !isInitialized.value) {
     loadFromStorage()
     isInitialized.value = true
   }
 
-  // Record a snapshot into undo history before applying mutations
   const recordHistory = () => {
     const clone: ResumeSnapshot = JSON.parse(JSON.stringify(state.value))
     history.value.push(clone)
-    // Keep maximum 20 history states
     if (history.value.length > 20) {
       history.value.shift()
     }
@@ -265,7 +273,6 @@ export function useResume() {
 
   const canUndo = computed(() => history.value.length > 0)
 
-  // Suggestion actions
   const updateBulletWithSuggestion = (bulletId: string, newText: string) => {
     for (const section of state.value.sections) {
       const bullet = section.bullets.find(b => b.id === bulletId)
@@ -333,6 +340,29 @@ export function useResume() {
     saveToStorage()
   }
 
+  const setParsedResume = (data: {
+    fileName: string
+    targetRole: string
+    candidateName?: string
+    contactInfo?: string
+    clearance?: string
+    rawText?: string
+    sections: ResumeSection[]
+    suggestions: ResumeSuggestion[]
+  }) => {
+    recordHistory()
+    state.value.fileName = data.fileName
+    state.value.targetRole = data.targetRole
+    if (data.candidateName) state.value.candidateName = data.candidateName
+    if (data.contactInfo) state.value.contactInfo = data.contactInfo
+    if (data.clearance) state.value.clearance = data.clearance
+    if (data.rawText) state.value.rawText = data.rawText
+    state.value.sections = data.sections
+    state.value.suggestions = data.suggestions
+    state.value.hasUploaded = true
+    saveToStorage()
+  }
+
   const setTargetRole = (role: string) => {
     recordHistory()
     state.value.targetRole = role
@@ -372,7 +402,6 @@ export function useResume() {
     saveToStorage()
   }
 
-  // Dynamic score computed from state
   const score = computed<ScoreResult>(() => {
     return calculateResumeScore(state.value)
   })
@@ -386,6 +415,10 @@ export function useResume() {
     fileName: computed(() => state.value.fileName),
     targetRole: computed(() => state.value.targetRole),
     hasUploaded: computed(() => state.value.hasUploaded),
+    candidateName: computed(() => state.value.candidateName || 'VETERAN CANDIDATE'),
+    contactInfo: computed(() => state.value.contactInfo || ''),
+    clearance: computed(() => state.value.clearance || ''),
+    rawText: computed(() => state.value.rawText || ''),
     sections: computed(() => state.value.sections),
     suggestions: computed(() => state.value.suggestions),
     addedKeywords: computed(() => state.value.addedKeywords),
@@ -399,6 +432,7 @@ export function useResume() {
     skipSuggestion,
     setHasUploaded,
     setFile,
+    setParsedResume,
     setTargetRole,
     addKeywords,
     saveJob,

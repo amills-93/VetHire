@@ -51,6 +51,22 @@
           </NuxtLink>
 
           <NuxtLink
+            v-if="hasUploaded"
+            to="/resume"
+            class="block w-full bg-white border border-black hover:bg-neutral-50 p-4 transition-colors text-black"
+          >
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <svg class="w-5 h-5 text-vh-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span class="text-sm font-bold">View My Resume</span>
+              </div>
+              <span class="text-xs text-vh-green font-bold">&rarr;</span>
+            </div>
+          </NuxtLink>
+
+          <NuxtLink
             :to="hasUploaded ? '/compare' : '#'"
             class="block w-full p-6 transition-colors"
             :class="hasUploaded
@@ -103,6 +119,11 @@
                 <p class="text-xs text-neutral-600">
                   {{ score.grade }}
                 </p>
+                <div class="pt-2">
+                  <NuxtLink to="/resume" class="text-xs text-vh-blue hover:underline">
+                    View full document &rarr;
+                  </NuxtLink>
+                </div>
               </div>
             </div>
           </div>

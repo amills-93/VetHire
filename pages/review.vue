@@ -13,108 +13,49 @@
     <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-8 flex flex-col justify-between">
       <div class="flex flex-col lg:flex-row items-start gap-4">
         
-        <div class="flex-1 w-full bg-white border border-black p-6 space-y-4 shadow-none">
+        <div class="flex-1 w-full bg-white border border-black p-6 space-y-5 shadow-none">
           <div class="text-center pb-2 border-b border-neutral-200">
             <h1 class="text-base font-bold text-black tracking-tight">
-              MSGT (E-7) {{ name.toUpperCase() }}, USAF
+              {{ displayCandidateName }}
             </h1>
-            <p class="text-[11px] text-neutral-600 mt-0.5">
-              San Antonio, TX | (210) 555-0133 | {{ email }}
+            <p v-if="displayContactLine" class="text-[11px] text-neutral-600 mt-0.5">
+              {{ displayContactLine }}
             </p>
-            <p class="text-[11px] text-neutral-600">
-              TS/SCI w/ CI Poly | 18 YOS | Retirement eff. 1 Mar 27
+            <p v-if="displayClearanceLine" class="text-[11px] text-neutral-600">
+              {{ displayClearanceLine }}
             </p>
           </div>
 
-          <div>
+          <div
+            v-for="section in sections"
+            :key="section.id"
+            class="space-y-2"
+          >
             <h2 class="text-xs font-bold text-black uppercase mb-1">
-              PROFESSIONAL PROFILE
+              {{ section.title }}
             </h2>
-            <div
-              class="p-2.5 text-xs leading-relaxed flex items-start justify-between gap-2 transition-colors"
-              :class="activeSuggestionIndex === 0
-                ? 'border-2 border-vh-yellow-border bg-white'
-                : isAccepted(suggestions[0]) ? 'bg-vh-green-light' : 'bg-neutral-50'"
-            >
-              <span>{{ isAccepted(suggestions[0]) ? suggestions[0]?.suggested : suggestions[0]?.original }}</span>
-              <span class="w-4 h-4 rounded-none bg-vh-green text-white text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
-            </div>
-          </div>
-
-          <div>
-            <h2 class="text-xs font-bold text-black uppercase mb-1">
-              CORE COMPETENCIES
-            </h2>
-            <p class="text-[10px] text-neutral-700 leading-relaxed">
-              RMF / eMASS / ATO Pkgs &bull; ACAS / HBSS-ESS / JRSS &bull; DISA TSR / TSO Lifecycle &bull; DCO-IDM / Hunt / CLEAR &bull; CCRI / CSSP / KT-C &bull; NIPR / SIPR / JWICS &bull; TBMCS / GCCS-AF / AMHS &bull; DoD 8140 IAT III / IAM II &bull; COMSEC / KG-175 / TACLANE
-            </p>
-          </div>
-
-          <div class="space-y-2">
-            <h2 class="text-xs font-bold text-black uppercase">
-              EXPERIENCE
-            </h2>
-
-            <div
-              class="p-2 text-xs font-medium flex items-center justify-between"
-              :class="activeSuggestionIndex === 1
-                ? 'border-2 border-vh-yellow-border bg-white'
-                : isAccepted(suggestions[1]) ? 'bg-vh-green-light' : 'bg-neutral-50'"
-            >
-              <span>{{ isAccepted(suggestions[1]) ? suggestions[1]?.suggested : suggestions[1]?.original }}</span>
-              <span class="w-4 h-4 bg-vh-green text-white text-[10px] font-bold flex items-center justify-center shrink-0">2</span>
-            </div>
-
-            <div class="text-[10px] text-neutral-500">
-              JBSA-Lackland, TX | 2021 – Present
-            </div>
 
             <div class="space-y-2 text-xs">
               <div
-                class="p-2.5 transition-colors flex items-start justify-between gap-2"
-                :class="activeSuggestionIndex === 2
-                  ? 'border-2 border-vh-yellow-border bg-white'
-                  : isAccepted(suggestions[2]) ? 'bg-vh-green-light' : 'bg-vh-red-light'"
+                v-for="bullet in section.bullets"
+                :key="bullet.id"
+                class="transition-colors"
+                :class="getBulletClass(bullet)"
               >
-                <span>&bull; {{ isAccepted(suggestions[2]) ? suggestions[2]?.suggested : suggestions[2]?.original }}</span>
-                <span
-                  class="w-4 h-4 text-white text-[10px] font-bold flex items-center justify-center shrink-0"
-                  :class="activeSuggestionIndex === 2 ? 'bg-vh-yellow-border' : (isAccepted(suggestions[2]) ? 'bg-vh-green' : 'bg-vh-red')"
-                >3</span>
-              </div>
-
-              <div class="p-1 text-neutral-800">
-                &bull; Oversaw TCNO/MTO/CTO compliance; closed 2,300+ IAVAs/IAVBs within suspense.
-              </div>
-
-              <div
-                class="p-2.5 transition-colors flex items-start justify-between gap-2"
-                :class="activeSuggestionIndex === 3
-                  ? 'border-2 border-vh-yellow-border bg-white'
-                  : isAccepted(suggestions[3]) ? 'bg-vh-green-light' : 'bg-vh-red-light'"
-              >
-                <span>&bull; {{ isAccepted(suggestions[3]) ? suggestions[3]?.suggested : suggestions[3]?.original }}</span>
-                <span
-                  class="w-4 h-4 text-white text-[10px] font-bold flex items-center justify-center shrink-0"
-                  :class="activeSuggestionIndex === 3 ? 'bg-vh-yellow-border' : (isAccepted(suggestions[3]) ? 'bg-vh-green' : 'bg-vh-red')"
-                >4</span>
-              </div>
-
-              <div class="p-1 text-neutral-800">
-                &bull; Drove ACC/AFCYBER NOSC transition to SDN-based architecture; recognized by 16 AF/CC.
-              </div>
-
-              <div
-                class="p-2.5 transition-colors flex items-start justify-between gap-2"
-                :class="activeSuggestionIndex === 4
-                  ? 'border-2 border-vh-yellow-border bg-white'
-                  : isAccepted(suggestions[4]) ? 'bg-vh-green-light' : 'bg-vh-red-light'"
-              >
-                <span>&bull; {{ isAccepted(suggestions[4]) ? suggestions[4]?.suggested : suggestions[4]?.original }}</span>
-                <span
-                  class="w-4 h-4 text-white text-[10px] font-bold flex items-center justify-center shrink-0"
-                  :class="activeSuggestionIndex === 4 ? 'bg-vh-yellow-border' : (isAccepted(suggestions[4]) ? 'bg-vh-green' : 'bg-vh-red')"
-                >5</span>
+                <div class="flex items-start justify-between gap-2">
+                  <span class="leading-relaxed">
+                    <span v-if="section.id !== 'profile' && section.id !== 'summary' && !bullet.original.includes('|')">&bull; </span>
+                    {{ getBulletDisplayText(bullet) }}
+                  </span>
+                  <span
+                    v-if="getSuggestionForBullet(bullet.id)"
+                    class="w-4 h-4 text-white text-[10px] font-bold flex items-center justify-center shrink-0 cursor-pointer"
+                    :class="getBadgeClass(bullet.id)"
+                    @click="selectSuggestionByBullet(bullet.id)"
+                  >
+                    {{ getSuggestionIndex(bullet.id) + 1 }}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -138,7 +79,7 @@
         </div>
 
         <div class="flex-1 w-full bg-white border border-black p-6 space-y-6">
-          <div v-if="!allReviewed" class="space-y-5">
+          <div v-if="!allReviewed && suggestions.length > 0" class="space-y-5">
             <div class="flex items-center justify-between">
               <h2 class="text-base font-bold text-black">
                 Suggested feedback
@@ -151,7 +92,7 @@
             <div class="flex gap-1.5 h-1.5 w-full">
               <div
                 v-for="(sug, idx) in suggestions"
-                :key="idx"
+                :key="sug.id || idx"
                 class="flex-1 transition-colors"
                 :class="isAccepted(sug) ? 'bg-vh-green' : (idx === activeSuggestionIndex ? 'bg-vh-yellow-border' : 'bg-neutral-200')"
               ></div>
@@ -217,7 +158,7 @@
 
           <div v-else class="py-4 space-y-6 text-center">
             <h2 class="text-base font-bold text-black">
-              All 5 suggestions reviewed!
+              All suggestions reviewed!
             </h2>
 
             <div class="max-w-md mx-auto pt-2">
@@ -233,8 +174,15 @@
                 @click="downloadResume"
                 class="w-full vh-btn-green py-2.5 text-xs font-bold"
               >
-                Export corrected resume
+                Export corrected resume (PDF)
               </button>
+
+              <NuxtLink
+                to="/resume"
+                class="block w-full bg-white border border-black hover:bg-neutral-100 text-black py-2.5 text-xs font-bold transition-colors text-center"
+              >
+                View my updated resume
+              </NuxtLink>
 
               <NuxtLink
                 to="/compare"
@@ -263,6 +211,7 @@
 <script setup>
 import { useResume } from '~/composables/useResume'
 import { useUser } from '~/composables/useUser'
+import { exportResumeToPdf } from '~/utils/exportResume'
 
 useHead({
   title: 'VetHire - Review & Feedback'
@@ -270,18 +219,112 @@ useHead({
 
 const { name, firstName, lastName, email } = useUser()
 const resumeStore = useResume()
-const { suggestions, score, canUndo, acceptSuggestion, editSuggestion, skipSuggestion, undo, setHasUploaded } = resumeStore
+const {
+  sections,
+  suggestions,
+  score,
+  canUndo,
+  candidateName,
+  contactInfo,
+  clearance,
+  acceptSuggestion,
+  editSuggestion,
+  skipSuggestion,
+  undo,
+  setHasUploaded
+} = resumeStore
 
 const showDownloadToast = ref(false)
 const allReviewed = ref(false)
-const activeSuggestionIndex = ref(2)
+const activeSuggestionIndex = ref(0)
+
+onMounted(() => {
+  const firstPending = suggestions.value.findIndex(s => s.status === 'pending')
+  if (firstPending >= 0) {
+    activeSuggestionIndex.value = firstPending
+  }
+})
+
+const displayCandidateName = computed(() => {
+  if (candidateName.value && candidateName.value !== 'VETERAN CANDIDATE') {
+    return candidateName.value
+  }
+  return `MSGT (E-7) ${name.value.toUpperCase()}, USAF`
+})
+
+const displayContactLine = computed(() => {
+  if (contactInfo.value) {
+    return contactInfo.value
+  }
+  return `San Antonio, TX | (210) 555-0133 | ${email.value}`
+})
+
+const displayClearanceLine = computed(() => {
+  if (clearance.value) {
+    return clearance.value
+  }
+  return 'TS/SCI w/ CI Poly | 18 YOS | Retirement eff. 1 Mar 27'
+})
 
 const downloadFileName = computed(() => {
-  return `${lastName.value}_${firstName.value}_Resume_Civilian.pdf`
+  const baseName = (candidateName.value && candidateName.value !== 'VETERAN CANDIDATE')
+    ? candidateName.value.replace(/[^a-zA-Z0-9]+/g, '_')
+    : `${lastName.value}_${firstName.value}`
+  return `${baseName}_Resume_Civilian.pdf`
 })
 
 const isAccepted = (sug) => {
   return sug?.status === 'accepted' || sug?.status === 'edited'
+}
+
+const getSuggestionForBullet = (bulletId) => {
+  return suggestions.value.find(s => s.bulletId === bulletId)
+}
+
+const getSuggestionIndex = (bulletId) => {
+  return suggestions.value.findIndex(s => s.bulletId === bulletId)
+}
+
+const getBulletDisplayText = (bullet) => {
+  const sug = getSuggestionForBullet(bullet.id)
+  if (sug && isAccepted(sug)) {
+    return sug.suggested
+  }
+  return bullet.current || bullet.original
+}
+
+const getBulletClass = (bullet) => {
+  const sug = getSuggestionForBullet(bullet.id)
+  if (!sug) return 'p-1 text-neutral-800'
+
+  const idx = getSuggestionIndex(bullet.id)
+  if (idx === activeSuggestionIndex.value) {
+    return 'p-2.5 border-2 border-vh-yellow-border bg-white'
+  }
+  if (isAccepted(sug)) {
+    return 'p-2.5 bg-vh-green-light'
+  }
+  return 'p-2.5 bg-vh-red-light'
+}
+
+const getBadgeClass = (bulletId) => {
+  const idx = getSuggestionIndex(bulletId)
+  if (idx === activeSuggestionIndex.value) {
+    return 'bg-vh-yellow-border'
+  }
+  const sug = getSuggestionForBullet(bulletId)
+  if (sug && isAccepted(sug)) {
+    return 'bg-vh-green'
+  }
+  return 'bg-vh-red'
+}
+
+const selectSuggestionByBullet = (bulletId) => {
+  const idx = getSuggestionIndex(bulletId)
+  if (idx >= 0) {
+    activeSuggestionIndex.value = idx
+    allReviewed.value = false
+  }
 }
 
 const currentSuggestion = computed(() => {
@@ -353,13 +396,13 @@ const undoLastAction = () => {
 
 const downloadResume = () => {
   showDownloadToast.value = true
-  const element = document.createElement('a')
-  const content = `MSGT (E-7) ${name.value.toUpperCase()}, USAF\nCivilianized Resume via VetHire\nScore: ${score.value.total}/100\nGrade: ${score.value.grade}`
-  const file = new Blob([content], { type: 'text/plain' })
-  element.href = URL.createObjectURL(file)
-  element.download = downloadFileName.value
-  document.body.appendChild(element)
-  element.click()
-  document.body.removeChild(element)
+  exportResumeToPdf({
+    fileName: downloadFileName.value,
+    candidateName: displayCandidateName.value,
+    contactLine: displayContactLine.value,
+    clearanceLine: displayClearanceLine.value,
+    sections: sections.value,
+    scoreTotal: score.value.total
+  })
 }
 </script>
