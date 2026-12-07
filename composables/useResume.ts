@@ -324,6 +324,27 @@ export function useResume() {
     }
   }
 
+  const revertSuggestion = (id: string) => {
+    recordHistory()
+    const sug = state.value.suggestions.find(s => s.id === id)
+    if (sug) {
+      sug.status = 'pending'
+      revertBulletToOriginal(sug.bulletId)
+      saveToStorage()
+    }
+  }
+
+  const acceptAllRemaining = () => {
+    recordHistory()
+    for (const sug of state.value.suggestions) {
+      if (sug.status === 'pending') {
+        sug.status = 'accepted'
+        updateBulletWithSuggestion(sug.bulletId, sug.suggested)
+      }
+    }
+    saveToStorage()
+  }
+
   const setHasUploaded = (val: boolean) => {
     recordHistory()
     state.value.hasUploaded = val
@@ -430,6 +451,8 @@ export function useResume() {
     acceptSuggestion,
     editSuggestion,
     skipSuggestion,
+    revertSuggestion,
+    acceptAllRemaining,
     setHasUploaded,
     setFile,
     setParsedResume,
