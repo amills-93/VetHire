@@ -67,7 +67,7 @@
           </NuxtLink>
 
           <NuxtLink
-            :to="hasUploaded ? '/compare' : '#'"
+            :to="hasUploaded ? '/jobs' : '#'"
             class="block w-full p-6 transition-colors"
             :class="hasUploaded
               ? 'bg-white border-2 border-vh-green-border hover:bg-vh-green-tint text-vh-green-border'
@@ -75,7 +75,7 @@
             @click="handleCompareClick"
           >
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium">Compare to Job Listing</span>
+              <span class="text-sm font-medium">Browse Recommended Jobs</span>
               <div
                 v-if="!hasUploaded"
                 class="border border-black px-2 py-1 text-[10px] text-black bg-white flex flex-col items-center leading-none"
@@ -85,7 +85,7 @@
                 </svg>
                 <span class="mt-0.5">Locked</span>
               </div>
-              <span v-else class="text-xs text-vh-green-border font-bold">Available &rarr;</span>
+              <span v-else class="text-xs text-vh-green-border font-bold">Explore &rarr;</span>
             </div>
           </NuxtLink>
 
@@ -128,6 +128,39 @@
             </div>
           </div>
 
+          <div class="bg-white border border-vh-gray-border p-6 space-y-3">
+            <div class="flex items-center justify-between border-b border-neutral-200 pb-2">
+              <h2 class="text-sm font-bold text-black">
+                Recommended Jobs
+              </h2>
+              <NuxtLink v-if="hasUploaded" to="/jobs" class="text-[11px] text-vh-blue hover:underline font-bold">
+                View all &rarr;
+              </NuxtLink>
+            </div>
+
+            <p v-if="!hasUploaded" class="text-xs text-neutral-500 text-center py-2">
+              Upload your resume to see ranked job matches.
+            </p>
+            <div v-else class="space-y-2 text-xs">
+              <div
+                v-for="item in topRecommended"
+                :key="item.job.id"
+                class="border border-neutral-200 p-2.5 flex items-center justify-between hover:border-black transition-colors"
+              >
+                <div>
+                  <div class="font-bold text-black">{{ item.job.title }}</div>
+                  <div class="text-neutral-500 text-[11px]">{{ item.job.company }} &bull; {{ item.job.location }}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-vh-green font-bold text-xs">{{ item.matchPercentage }}%</span>
+                  <NuxtLink :to="`/compare?id=${item.job.id}`" class="vh-btn-green py-1 px-2.5 text-[10px] font-bold">
+                    Match
+                  </NuxtLink>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="bg-white border border-vh-gray-border p-6 space-y-2 text-center">
             <h2 class="text-sm font-bold text-black">
               Saved Jobs
@@ -145,7 +178,16 @@
                   <div class="font-bold">{{ job.title }}</div>
                   <div class="text-neutral-500">{{ job.company }} &bull; {{ job.match ?? 69 }}% Match</div>
                 </div>
-                <NuxtLink to="/compare" class="text-vh-blue hover:underline">View</NuxtLink>
+                <div class="flex items-center gap-2.5">
+                  <NuxtLink :to="`/compare?id=${job.id}`" class="text-vh-blue hover:underline font-bold text-xs">View</NuxtLink>
+                  <button
+                    @click="removeJob(job.id)"
+                    class="text-neutral-400 hover:text-vh-red text-base font-bold leading-none px-1 cursor-pointer transition-colors"
+                    title="Remove from saved jobs"
+                  >
+                    &times;
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -159,9 +201,19 @@
 <script setup>
 import { useResume } from '~/composables/useResume'
 import { useUser } from '~/composables/useUser'
+import { useJobs } from '~/composables/useJobs'
 
 const { firstName } = useUser()
-const { hasUploaded, setHasUploaded, score, savedJobs } = useResume()
+const { hasUploaded, setHasUploaded, score, savedJobs, removeSavedJob } = useResume()
+const { recommendedJobs } = useJobs()
+
+const topRecommended = computed(() => {
+  return recommendedJobs.value.slice(0, 3)
+})
+
+const removeJob = (id) => {
+  removeSavedJob(id)
+}
 
 const toggleUploadState = () => {
   setHasUploaded(!hasUploaded.value)
