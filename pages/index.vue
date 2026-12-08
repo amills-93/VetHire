@@ -21,32 +21,41 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0-12l-4 4m4-4l4 4" />
                 </svg>
               </div>
-              <div class="text-vh-green-border text-sm font-semibold leading-snug">
-                Upload your Resume<br />to get feedback!
+              <div>
+                <div class="text-vh-green-border text-sm font-bold leading-snug">
+                  Upload your Resume
+                </div>
+                <div class="text-xs text-neutral-600 mt-0.5">
+                  Translate military experience into civilian roles
+                </div>
               </div>
             </div>
           </NuxtLink>
 
-          <NuxtLink
-            :to="hasUploaded ? '/review' : '#'"
-            class="block w-full p-6 transition-colors"
-            :class="hasUploaded
-              ? 'bg-white border-2 border-vh-green-border hover:bg-vh-green-tint text-vh-green-border'
-              : 'bg-vh-red-tint border border-vh-red-border text-vh-red cursor-not-allowed'"
-            @click="handleReviewClick"
+          <div
+            v-if="!hasUploaded"
+            @click="handleLockedClick"
+            class="block w-full p-6 bg-neutral-100 border border-neutral-300 text-neutral-400 cursor-not-allowed opacity-80 transition-colors"
           >
             <div class="flex items-center justify-between">
               <span class="text-sm font-medium">Review Feedback</span>
-              <div
-                v-if="!hasUploaded"
-                class="border border-black px-2 py-1 text-[10px] text-black bg-white flex flex-col items-center leading-none"
-              >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <div class="border border-neutral-400 px-2 py-1 text-[10px] text-neutral-600 bg-white flex items-center gap-1.5 leading-none">
+                <svg class="w-3.5 h-3.5 text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
-                <span class="mt-0.5">Locked</span>
+                <span>Upload a resume to unlock</span>
               </div>
-              <span v-else class="text-xs text-vh-green-border font-bold">Available &rarr;</span>
+            </div>
+          </div>
+
+          <NuxtLink
+            v-else
+            to="/review"
+            class="block w-full p-6 bg-white border-2 border-vh-green-border hover:bg-vh-green-tint text-vh-green-border transition-colors cursor-pointer"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold">Review Feedback</span>
+              <span class="text-xs text-vh-green-border font-bold">Available &rarr;</span>
             </div>
           </NuxtLink>
 
@@ -66,44 +75,38 @@
             </div>
           </NuxtLink>
 
-          <NuxtLink
-            :to="hasUploaded ? '/jobs' : '#'"
-            class="block w-full p-6 transition-colors"
-            :class="hasUploaded
-              ? 'bg-white border-2 border-vh-green-border hover:bg-vh-green-tint text-vh-green-border'
-              : 'bg-vh-green-tint border border-vh-green-subtle text-vh-green-muted cursor-not-allowed'"
-            @click="handleCompareClick"
+          <div
+            v-if="!hasUploaded"
+            @click="handleLockedClick"
+            class="block w-full p-6 bg-neutral-100 border border-neutral-300 text-neutral-400 cursor-not-allowed opacity-80 transition-colors"
           >
             <div class="flex items-center justify-between">
               <span class="text-sm font-medium">Browse Recommended Jobs</span>
-              <div
-                v-if="!hasUploaded"
-                class="border border-black px-2 py-1 text-[10px] text-black bg-white flex flex-col items-center leading-none"
-              >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <div class="border border-neutral-400 px-2 py-1 text-[10px] text-neutral-600 bg-white flex items-center gap-1.5 leading-none">
+                <svg class="w-3.5 h-3.5 text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
-                <span class="mt-0.5">Locked</span>
+                <span>Upload a resume to unlock</span>
               </div>
-              <span v-else class="text-xs text-vh-green-border font-bold">Explore &rarr;</span>
+            </div>
+          </div>
+
+          <NuxtLink
+            v-else
+            to="/jobs"
+            class="block w-full p-6 bg-white border-2 border-vh-green-border hover:bg-vh-green-tint text-vh-green-border transition-colors cursor-pointer"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold">Browse Recommended Jobs</span>
+              <span class="text-xs text-vh-green-border font-bold">Explore &rarr;</span>
             </div>
           </NuxtLink>
-
-          <div class="pt-4 flex items-center justify-between text-xs text-neutral-500">
-            <span>Prototype state:</span>
-            <button
-              @click="toggleUploadState"
-              class="underline hover:text-black cursor-pointer"
-            >
-              {{ hasUploaded ? 'Switch to: No Resume Uploaded' : 'Switch to: Resume Uploaded' }}
-            </button>
-          </div>
         </div>
 
         <div class="space-y-6">
           <div class="bg-white border border-vh-gray-border p-6 space-y-4">
             <h2 class="text-sm font-bold text-center text-black">
-              Resume Score
+              {{ hasUploaded ? `Overall resume score · ${displayResumeName}` : 'Resume Score' }}
             </h2>
 
             <ScoreGauge :score="hasUploaded ? score.total : 50" :show-score-label="hasUploaded" />
@@ -120,7 +123,7 @@
                   {{ score.grade }}
                 </p>
                 <div class="pt-2">
-                  <NuxtLink to="/resume" class="text-xs text-vh-blue hover:underline">
+                  <NuxtLink to="/resume" class="text-xs text-vh-blue hover:underline font-bold">
                     View full document &rarr;
                   </NuxtLink>
                 </div>
@@ -202,10 +205,16 @@
 import { useResume } from '~/composables/useResume'
 import { useUser } from '~/composables/useUser'
 import { useJobs } from '~/composables/useJobs'
+import { useToast } from '~/composables/useToast'
 
 const { firstName } = useUser()
-const { hasUploaded, setHasUploaded, score, savedJobs, removeSavedJob } = useResume()
+const { hasUploaded, score, fileName, savedJobs, removeSavedJob } = useResume()
 const { recommendedJobs } = useJobs()
+const toast = useToast()
+
+const displayResumeName = computed(() => {
+  return fileName.value || 'Resume_Doe.pdf'
+})
 
 const topRecommended = computed(() => {
   return recommendedJobs.value.slice(0, 3)
@@ -213,23 +222,10 @@ const topRecommended = computed(() => {
 
 const removeJob = (id) => {
   removeSavedJob(id)
+  toast.info('Removed job from saved jobs.')
 }
 
-const toggleUploadState = () => {
-  setHasUploaded(!hasUploaded.value)
-}
-
-const handleReviewClick = (e) => {
-  if (!hasUploaded.value) {
-    e.preventDefault()
-    alert('Please upload your military resume first to unlock review feedback.')
-  }
-}
-
-const handleCompareClick = (e) => {
-  if (!hasUploaded.value) {
-    e.preventDefault()
-    alert('Please upload and review your resume first to compare against job listings.')
-  }
+const handleLockedClick = () => {
+  toast.warning('Please upload your military resume first to unlock this section.')
 }
 </script>

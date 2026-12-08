@@ -279,6 +279,10 @@
               All suggestions reviewed!
             </h2>
 
+            <div class="text-xs font-bold text-black">
+              Overall resume score &bull; {{ fileName || 'Resume_Doe.pdf' }}
+            </div>
+
             <div class="max-w-md mx-auto pt-2">
               <ScoreGauge :score="score.total" :show-score-label="true" />
             </div>

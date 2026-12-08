@@ -129,6 +129,10 @@
         </div>
 
         <div class="bg-white border-2 border-black p-6 sm:p-8 space-y-6">
+          <div class="text-xs font-bold text-center text-black uppercase tracking-wider">
+            Job match &bull; {{ activeJob.title }}
+          </div>
+
           <div class="max-w-md mx-auto">
             <ScoreGauge :score="matchDetail.matchPercentage" :show-score-label="false" />
           </div>

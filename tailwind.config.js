@@ -1,4 +1,3 @@
-/** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
     './components/**/*.{vue,js,ts}',
@@ -50,7 +49,7 @@ module.exports = {
       },
       fontFamily: {
         mono: ['"Roboto Mono"', 'Courier New', 'ui-monospace', 'monospace'],
-        sans: ['"Roboto Mono"', 'ui-monospace', 'monospace']
+        sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif']
       }
     }
   },
