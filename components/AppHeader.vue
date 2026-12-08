@@ -7,6 +7,7 @@
     <NuxtLink
       v-if="showLogout"
       to="/auth/login"
+      @click="handleLogout"
       class="border border-vh-gray-border hover:border-black px-4 py-1 text-xs text-black font-mono transition-colors"
     >
       Log out
@@ -15,10 +16,18 @@
 </template>
 
 <script setup>
+import { useUser } from '~/composables/useUser'
+
 defineProps({
   showLogout: {
     type: Boolean,
     default: true
   }
 })
+
+const { logout } = useUser()
+
+const handleLogout = () => {
+  logout()
+}
 </script>

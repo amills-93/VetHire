@@ -7,7 +7,7 @@
         
         <div class="space-y-4">
           <h1 class="text-xl font-bold tracking-tight text-center sm:text-left mb-6">
-            Welcome, Jane
+            Welcome, {{ firstName }}
           </h1>
 
           <NuxtLink
@@ -76,7 +76,7 @@
           <div class="pt-4 flex items-center justify-between text-xs text-neutral-500">
             <span>Prototype state:</span>
             <button
-              @click="hasUploaded = !hasUploaded"
+              @click="toggleUploadState"
               class="underline hover:text-black cursor-pointer"
             >
               {{ hasUploaded ? 'Switch to: No Resume Uploaded' : 'Switch to: Resume Uploaded' }}
@@ -90,7 +90,7 @@
               Resume Score
             </h2>
 
-            <ScoreGauge :score="hasUploaded ? 78 : 50" :show-score-label="hasUploaded" />
+            <ScoreGauge :score="hasUploaded ? score.total : 50" :show-score-label="hasUploaded" />
 
             <div class="pt-4 text-center">
               <p v-if="!hasUploaded" class="text-sm text-vh-blue-dark leading-relaxed">
@@ -98,10 +98,10 @@
               </p>
               <div v-else class="space-y-1">
                 <p class="text-sm text-vh-green font-bold">
-                  Score: 78 / 100
+                  Score: {{ score.total }} / 100
                 </p>
                 <p class="text-xs text-neutral-600">
-                  Ready for civilian tech roles.
+                  {{ score.grade }}
                 </p>
               </div>
             </div>
@@ -111,14 +111,18 @@
             <h2 class="text-sm font-bold text-black">
               Saved Jobs
             </h2>
-            <p v-if="!hasUploaded" class="text-xs text-neutral-500">
+            <p v-if="!hasUploaded || savedJobs.length === 0" class="text-xs text-neutral-500">
               Nothing here yet.
             </p>
             <div v-else class="text-left text-xs space-y-2 pt-1">
-              <div class="border border-vh-gray-border p-2.5 flex items-center justify-between">
+              <div
+                v-for="job in savedJobs"
+                :key="job.id || job.title"
+                class="border border-vh-gray-border p-2.5 flex items-center justify-between"
+              >
                 <div>
-                  <div class="font-bold">IT Operations Manager</div>
-                  <div class="text-neutral-500">Northline Health &bull; 69% Match</div>
+                  <div class="font-bold">{{ job.title }}</div>
+                  <div class="text-neutral-500">{{ job.company }} &bull; {{ job.match ?? 69 }}% Match</div>
                 </div>
                 <NuxtLink to="/compare" class="text-vh-blue hover:underline">View</NuxtLink>
               </div>
@@ -132,13 +136,15 @@
 </template>
 
 <script setup>
-const hasUploaded = ref(false)
+import { useResume } from '~/composables/useResume'
+import { useUser } from '~/composables/useUser'
 
-onMounted(() => {
-  if (localStorage.getItem('resume_uploaded') === 'true') {
-    hasUploaded.value = true
-  }
-})
+const { firstName } = useUser()
+const { hasUploaded, setHasUploaded, score, savedJobs } = useResume()
+
+const toggleUploadState = () => {
+  setHasUploaded(!hasUploaded.value)
+}
 
 const handleReviewClick = (e) => {
   if (!hasUploaded.value) {

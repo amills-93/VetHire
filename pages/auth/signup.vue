@@ -125,7 +125,10 @@ const handleSignup = async () => {
       }
     })
 
-    await router.push({ path: '/auth/login', query: { registered: '1' } })
+    await router.push({
+      path: '/auth/login',
+      query: { registered: '1', email: email.value.trim() }
+    })
   } catch (err) {
     errorMessage.value =
       err?.data?.statusMessage ||
