@@ -75,8 +75,10 @@
 
 <script setup>
 import { useUser } from '~/composables/useUser'
+import { useToast } from '~/composables/useToast'
 
 const { loadFromStorage } = useUser()
+const toast = useToast()
 const router = useRouter()
 const route = useRoute()
 
@@ -110,6 +112,6 @@ const handleLogin = async () => {
 }
 
 const forgotPasswordPrompt = () => {
-  alert('Password reset link sent to ' + (email.value || 'your email'))
+  toast.info('Password reset instructions sent to ' + (email.value || 'your email'))
 }
 </script>

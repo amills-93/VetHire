@@ -67,9 +67,9 @@
           <div class="text-center pt-2">
             <button
               @click="loadSampleResume"
-              class="text-xs text-vh-blue hover:underline cursor-pointer"
+              class="text-xs text-neutral-500 hover:text-black hover:underline cursor-pointer"
             >
-              (Demo: Load totally real resume)
+              Try a sample military resume
             </button>
           </div>
         </div>
