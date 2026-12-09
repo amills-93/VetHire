@@ -32,6 +32,9 @@ function isSectionHeader(line: string): boolean {
     !trimmed.includes('|') &&
     !trimmed.includes('@') &&
     !trimmed.includes(':') &&
+    !trimmed.includes('/') &&
+    !/\d/.test(trimmed) &&
+    !/[.,)]$/.test(trimmed) &&
     !trimmed.startsWith('*') &&
     !trimmed.startsWith('-') &&
     !trimmed.startsWith('•')
@@ -45,7 +48,8 @@ function cleanBulletText(text: string): string {
 }
 
 export function parseRawResumeText(rawText: string): ParsedResumeResult {
-  const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0)
+  // Drop "1 / 2" page markers
+  const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0 && !/^\d+ \/ \d+$/.test(l))
 
   let candidateName = 'Veteran Candidate'
   let contactLine = ''
@@ -209,6 +213,8 @@ export async function parseResumeFile(file: File): Promise<ParsedResumeResult> {
         if (item.hasEOL) pageString += '\n'
         if (y !== undefined) lastY = y
       }
+      // Items are separated by blank lines, so a single line break is a wrap: rejoin it
+      if (pageString.includes('\n\n')) pageString = pageString.replace(/([^\n])\n(?![\n•*\-–])/g, '$1 ')
       pageTexts.push(pageString)
     }
 
