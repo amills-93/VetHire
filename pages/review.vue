@@ -204,7 +204,7 @@
                   @click="acceptCurrentSuggestion"
                   class="vh-btn-green px-5 py-2 text-xs font-bold"
                 >
-                  Accept
+                  {{ currentSuggestion?.suggested.includes('[your') ? 'Fill in & accept' : 'Accept' }}
                 </button>
                 <button
                   @click="startInlineEdit"
@@ -550,6 +550,8 @@ const nextSuggestion = () => {
 }
 
 const acceptCurrentSuggestion = () => {
+  // A [fill-in] placeholder must be replaced with the user's own result first
+  if (currentSuggestion.value?.suggested.includes('[your')) return startInlineEdit()
   if (currentSuggestion.value) {
     acceptSuggestion(currentSuggestion.value.id)
   }
@@ -569,7 +571,7 @@ const startInlineEdit = () => {
 }
 
 const saveInlineEdit = () => {
-  if (currentSuggestion.value && inlineEditText.value.trim()) {
+  if (currentSuggestion.value && inlineEditText.value.trim() && !inlineEditText.value.includes('[your')) {
     editSuggestion(currentSuggestion.value.id, inlineEditText.value.trim())
     isEditingInline.value = false
     if (activeSuggestionIndex.value < suggestions.value.length - 1) {

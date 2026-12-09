@@ -328,7 +328,8 @@ export function useResume() {
   const acceptAllRemaining = () => {
     recordHistory()
     for (const sug of state.value.suggestions) {
-      if (sug.status === 'pending') {
+      // Suggestions with a [fill-in] placeholder need the user's own numbers
+      if (sug.status === 'pending' && !sug.suggested.includes('[your')) {
         sug.status = 'accepted'
         updateBulletWithSuggestion(sug.bulletId, sug.suggested)
       }

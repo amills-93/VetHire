@@ -93,8 +93,8 @@ export function generateSuggestions(
             bulletId: bullet.id,
             category: 'Add measurable results',
             original: bullet.original,
-            suggested: `${bullet.original} resulting in a 25% efficiency improvement and zero compliance findings.`,
-            why: 'Adding quantified metrics (percentages, volume, or team size) proves business impact to private sector recruiters.',
+            suggested: `${bullet.original.replace(/\.$/, '')}, resulting in [your result, e.g. % improved, $ saved, people led].`,
+            why: 'Adding quantified metrics (percentages, volume, or team size) proves business impact to private sector recruiters. Fill in a real number from your own experience.',
             impact: 5,
             status: 'pending'
           })
