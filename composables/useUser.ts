@@ -25,8 +25,15 @@ export function useUser() {
         } catch (e) {
           console.warn('Could not decode auth token', e)
         }
+      } else if (!storedToken && localStorage.getItem('guest')) {
+        user.value = { name: 'Guest' }
       }
     }
+  }
+
+  const loginAsGuest = () => {
+    localStorage.setItem('guest', '1')
+    user.value = { name: 'Guest' }
   }
 
   if (import.meta.client && !user.value) {
@@ -55,6 +62,7 @@ export function useUser() {
     user.value = null
     if (import.meta.client) {
       localStorage.removeItem('authToken')
+      localStorage.removeItem('guest')
     }
   }
 
@@ -66,6 +74,7 @@ export function useUser() {
     lastName,
     email,
     loadFromStorage,
+    loginAsGuest,
     setUser,
     logout
   }

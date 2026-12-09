@@ -50,6 +50,10 @@
             </label>
           </div>
 
+          <p v-if="errorMessage" role="alert" class="border border-vh-red-border bg-vh-red-tint text-vh-red px-3 py-2 text-xs">
+            {{ errorMessage }}
+          </p>
+
           <button
             type="submit"
             :disabled="!isFormValid || isLoading"
@@ -68,6 +72,10 @@
             New here? Create an account
           </NuxtLink>
         </div>
+
+        <button type="button" @click="continueAsGuest" class="w-full py-2.5 text-sm font-medium text-black border border-vh-gray-border hover:bg-canvas cursor-pointer">
+          Continue as guest
+        </button>
       </div>
     </div>
   </div>
@@ -77,7 +85,8 @@
 import { useUser } from '~/composables/useUser'
 import { useToast } from '~/composables/useToast'
 
-const { loadFromStorage } = useUser()
+const { loadFromStorage, loginAsGuest } = useUser()
+const { loadFromStorage: loadResume } = useResume()
 const toast = useToast()
 const router = useRouter()
 const route = useRoute()
@@ -87,6 +96,7 @@ const email = ref(route.query.email ? String(route.query.email) : '')
 const password = ref('')
 const rememberMe = ref(false)
 const isLoading = ref(false)
+const errorMessage = ref('')
 
 const isFormValid = computed(() => {
   return email.value.trim().length > 0 && password.value.trim().length > 0
@@ -94,21 +104,28 @@ const isFormValid = computed(() => {
 
 const handleLogin = async () => {
   isLoading.value = true
+  errorMessage.value = ''
   try {
     const res = await $fetch('/api/auth/login', {
       method: 'POST',
       body: { email: email.value, password: password.value }
     })
-    if (res?.token) {
-      localStorage.setItem('authToken', res.token)
-      loadFromStorage()
-    }
+    localStorage.removeItem('guest')
+    localStorage.setItem('authToken', res.token)
+    loadFromStorage()
+    loadResume()
     router.push('/')
   } catch (err) {
-    router.push('/')
+    errorMessage.value = err?.data?.statusMessage || 'Could not log in. Please try again.'
   } finally {
     isLoading.value = false
   }
+}
+
+const continueAsGuest = () => {
+  loginAsGuest()
+  loadResume()
+  router.push('/')
 }
 
 const forgotPasswordPrompt = () => {
