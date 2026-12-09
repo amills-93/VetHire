@@ -83,7 +83,7 @@ const router = useRouter()
 const route = useRoute()
 
 const registered = computed(() => route.query.registered === '1')
-const email = ref(route.query.email ? String(route.query.email) : 'jane.doe@email.com')
+const email = ref(route.query.email ? String(route.query.email) : '')
 const password = ref('')
 const rememberMe = ref(false)
 const isLoading = ref(false)
