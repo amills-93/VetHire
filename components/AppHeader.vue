@@ -65,5 +65,6 @@ const { firstName, logout } = useUser()
 
 const handleLogout = () => {
   logout()
+  navigateTo('/auth/login')
 }
 </script>
