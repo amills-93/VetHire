@@ -280,7 +280,7 @@
             </h2>
 
             <div class="text-xs font-bold text-black">
-              Overall resume score &bull; {{ fileName || 'Resume_Doe.pdf' }}
+              Overall resume score &bull; {{ fileName }}
             </div>
 
             <div class="max-w-md mx-auto pt-2">
@@ -332,14 +332,13 @@
 
 <script setup>
 import { useResume } from '~/composables/useResume'
-import { useUser } from '~/composables/useUser'
 import { exportResumeToPdf } from '~/utils/exportResume'
+import { calculateResumeScore } from '~/utils/score'
 
 useHead({
   title: 'VetHire - Review & Feedback'
 })
 
-const { name, firstName, lastName, email } = useUser()
 const resumeStore = useResume()
 const {
   sections,
@@ -350,6 +349,8 @@ const {
   candidateName,
   contactInfo,
   clearance,
+  fileName,
+  addedKeywords,
   acceptSuggestion,
   editSuggestion,
   skipSuggestion,
@@ -416,30 +417,19 @@ const hasPendingSuggestions = computed(() => {
 })
 
 const displayCandidateName = computed(() => {
-  if (candidateName.value && candidateName.value !== 'VETERAN CANDIDATE') {
-    return candidateName.value
-  }
-  return `MSGT (E-7) ${name.value.toUpperCase()}, USAF`
+  return candidateName.value || 'Your Name'
 })
 
 const displayContactLine = computed(() => {
-  if (contactInfo.value) {
-    return contactInfo.value
-  }
-  return `San Antonio, TX | (210) 555-0133 | ${email.value}`
+  return contactInfo.value || ''
 })
 
 const displayClearanceLine = computed(() => {
-  if (clearance.value) {
-    return clearance.value
-  }
-  return 'TS/SCI w/ CI Poly | 18 YOS | Retirement eff. 1 Mar 27'
+  return clearance.value || ''
 })
 
 const downloadFileName = computed(() => {
-  const baseName = (candidateName.value && candidateName.value !== 'VETERAN CANDIDATE')
-    ? candidateName.value.replace(/[^a-zA-Z0-9]+/g, '_')
-    : `${lastName.value}_${firstName.value}`
+  const baseName = (candidateName.value || 'Resume').replace(/[^a-zA-Z0-9]+/g, '_')
   return `${baseName}_Resume_Civilian.pdf`
 })
 
@@ -460,7 +450,17 @@ const potentialScore = computed(() => {
   if (isAccepted(currentSuggestion.value)) {
     return score.value.total
   }
-  return Math.min(100, score.value.total + (currentSuggestion.value.impact || 6))
+  // Score the resume as it would be with this suggestion applied
+  const sug = currentSuggestion.value
+  const previewSections = sections.value.map(sec => ({
+    ...sec,
+    bullets: sec.bullets.map(b => (b.id === sug.bulletId ? { ...b, current: sug.suggested } : b))
+  }))
+  return calculateResumeScore({
+    targetRole: targetRole.value,
+    sections: previewSections,
+    addedKeywords: addedKeywords.value
+  }).total
 })
 
 const getSuggestionForBullet = (bulletId) => {

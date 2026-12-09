@@ -27,6 +27,7 @@ function isSectionHeader(line: string): boolean {
   if (trimmed.length === 0 || trimmed.length > 50) return false
   return SECTION_HEADER_PATTERNS.some(p => p.test(trimmed)) || (
     trimmed === trimmed.toUpperCase() &&
+    /^[A-Z]/.test(trimmed) &&
     trimmed.length > 3 &&
     !trimmed.includes('|') &&
     !trimmed.includes('@') &&
@@ -52,7 +53,7 @@ export function parseRawResumeText(rawText: string): ParsedResumeResult {
 
   let lineIdx = 0
 
-  if (lines.length > 0 && !isSectionHeader(lines[0])) {
+  if (lines.length > 0 && !SECTION_HEADER_PATTERNS.some(p => p.test(lines[0]))) {
     candidateName = lines[0]
     lineIdx++
   }
@@ -94,6 +95,15 @@ export function parseRawResumeText(rawText: string): ParsedResumeResult {
     }
 
     const isBulletLine = /^[\s*•\-–—]/.test(line) || /^\d+[.)]\s+/.test(line)
+
+    // A wrapped line (starts lowercase or with a bracket) continues the previous item
+    const lastBullet = currentSection.bullets[currentSection.bullets.length - 1]
+    if (!isBulletLine && lastBullet && /^[a-z(]/.test(line)) {
+      lastBullet.original += ' ' + line
+      lastBullet.current = lastBullet.original
+      lineIdx++
+      continue
+    }
 
     if (isBulletLine) {
       let fullBullet = cleanBulletText(line)
@@ -186,9 +196,19 @@ export async function parseResumeFile(file: File): Promise<ParsedResumeResult> {
     for (let i = 1; i <= pdfDoc.numPages; i++) {
       const page = await pdfDoc.getPage(i)
       const textContent = await page.getTextContent()
-      const pageString = textContent.items
-        .map((item: any) => item.str || '')
-        .join(' ')
+      // Rebuild lines: pdf.js returns text fragments, so start a new line when
+      // a fragment ends a line or the vertical position changes.
+      let pageString = ''
+      let lastY: number | null = null
+      for (const item of textContent.items as any[]) {
+        const y = item.transform?.[5]
+        if (lastY !== null && y !== undefined && Math.abs(y - lastY) > 2 && !pageString.endsWith('\n')) {
+          pageString += '\n'
+        }
+        pageString += item.str || ''
+        if (item.hasEOL) pageString += '\n'
+        if (y !== undefined) lastY = y
+      }
       pageTexts.push(pageString)
     }
 
