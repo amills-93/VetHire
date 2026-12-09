@@ -174,7 +174,9 @@ export async function parseResumeFile(file: File): Promise<ParsedResumeResult> {
   } else if (extension === 'pdf') {
     const pdfjsLib = await import('pdfjs-dist')
     if (pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`
+      // Bundled with the app so PDF import works offline / without a CDN
+      const { default: workerUrl } = await import('pdfjs-dist/build/pdf.worker.min.mjs?url')
+      pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl
     }
     const arrayBuffer = await file.arrayBuffer()
     const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) })
