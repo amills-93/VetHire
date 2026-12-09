@@ -121,7 +121,7 @@ const resumeStore = useResume()
 const { fileName, targetRole, candidateName, clearance, score, savedJobs } = resumeStore
 
 const userInitials = computed(() => {
-  const parts = (name.value || 'Jane Doe').trim().split(/\s+/)
+  const parts = (name.value || 'Guest').trim().split(/\s+/)
   if (parts.length >= 2) {
     return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
   }

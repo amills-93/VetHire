@@ -172,17 +172,7 @@ function getDefaultSuggestions(): ResumeSuggestion[] {
 }
 
 function getDefaultSavedJobs(): SavedJob[] {
-  return [
-    {
-      id: 'job-1',
-      title: 'IT Operations Manager',
-      company: 'Northline Health',
-      location: 'Dallas, TX (Hybrid)',
-      salary: '$105k – $130k',
-      match: 69,
-      url: 'https://www.linkedin.com/jobs/view/4012876543'
-    }
-  ]
+  return []
 }
 
 function createInitialState(): ResumeSnapshot {
@@ -338,7 +328,8 @@ export function useResume() {
   const acceptAllRemaining = () => {
     recordHistory()
     for (const sug of state.value.suggestions) {
-      if (sug.status === 'pending') {
+      // Suggestions with a [fill-in] placeholder need the user's own numbers
+      if (sug.status === 'pending' && !sug.suggested.includes('[your')) {
         sug.status = 'accepted'
         updateBulletWithSuggestion(sug.bulletId, sug.suggested)
       }
@@ -375,10 +366,11 @@ export function useResume() {
     recordHistory()
     state.value.fileName = data.fileName
     state.value.targetRole = data.targetRole
-    if (data.candidateName) state.value.candidateName = data.candidateName
-    if (data.contactInfo) state.value.contactInfo = data.contactInfo
-    if (data.clearance) state.value.clearance = data.clearance
-    if (data.rawText) state.value.rawText = data.rawText
+    state.value.candidateName = data.candidateName || ''
+    state.value.contactInfo = data.contactInfo || ''
+    state.value.clearance = data.clearance || ''
+    state.value.rawText = data.rawText || ''
+    state.value.addedKeywords = []
     state.value.sections = data.sections
     state.value.suggestions = data.suggestions
     state.value.hasUploaded = true

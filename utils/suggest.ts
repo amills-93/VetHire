@@ -22,30 +22,33 @@ export function generateSuggestions(
 
   for (const section of sections) {
     for (const bullet of section.bullets) {
+      // Combine every matching rule into one suggestion per bullet, so
+      // accepting one suggestion never overwrites another on the same bullet.
+      let suggestedText = bullet.original
+      const matched: JargonRule[] = []
       for (const rule of allRules) {
         try {
           const regex = new RegExp(rule.pattern, 'i')
-          if (regex.test(bullet.original)) {
-            const suggestedText = bullet.original.replace(regex, rule.replacement)
-            if (suggestedText !== bullet.original) {
-              const alreadyHasSug = suggestions.some(s => s.bulletId === bullet.id && s.category === rule.category)
-              if (!alreadyHasSug) {
-                suggestions.push({
-                  id: `sug-${sugCounter++}`,
-                  bulletId: bullet.id,
-                  category: rule.category,
-                  original: bullet.original,
-                  suggested: suggestedText,
-                  why: rule.why,
-                  impact: Math.floor(Math.random() * 3) + 5,
-                  status: 'pending'
-                })
-              }
-            }
+          const next = suggestedText.replace(regex, rule.replacement)
+          if (next !== suggestedText) {
+            suggestedText = next
+            matched.push(rule)
           }
         } catch {
           continue
         }
+      }
+      if (matched.length > 0) {
+        suggestions.push({
+          id: `sug-${sugCounter++}`,
+          bulletId: bullet.id,
+          category: matched[0].category,
+          original: bullet.original,
+          suggested: suggestedText,
+          why: matched.map(r => r.why).filter((w, i, a) => a.indexOf(w) === i).join(' '),
+          impact: 0,
+          status: 'pending'
+        })
       }
     }
   }
@@ -90,8 +93,8 @@ export function generateSuggestions(
             bulletId: bullet.id,
             category: 'Add measurable results',
             original: bullet.original,
-            suggested: `${bullet.original} resulting in a 25% efficiency improvement and zero compliance findings.`,
-            why: 'Adding quantified metrics (percentages, volume, or team size) proves business impact to private sector recruiters.',
+            suggested: `${bullet.original.replace(/\.$/, '')}, resulting in [your result, e.g. % improved, $ saved, people led].`,
+            why: 'Adding quantified metrics (percentages, volume, or team size) proves business impact to private sector recruiters. Fill in a real number from your own experience.',
             impact: 5,
             status: 'pending'
           })

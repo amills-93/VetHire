@@ -33,18 +33,18 @@ export function useUser() {
     loadFromStorage()
   }
 
-  const name = computed(() => user.value?.name || 'Jane Doe')
+  const name = computed(() => user.value?.name || 'Guest')
   const firstName = computed(() => {
-    const raw = user.value?.name || 'Jane'
+    const raw = user.value?.name || 'Guest'
     const trimmed = raw.trim()
-    return trimmed.split(/\s+/)[0] || 'Jane'
+    return trimmed.split(/\s+/)[0] || 'Guest'
   })
   const lastName = computed(() => {
-    const raw = user.value?.name || 'Jane Doe'
+    const raw = user.value?.name || ''
     const parts = raw.trim().split(/\s+/)
-    return parts.length > 1 ? parts.slice(1).join(' ') : 'Doe'
+    return parts.length > 1 ? parts.slice(1).join(' ') : ''
   })
-  const email = computed(() => user.value?.email || 'jane.doe@email.com')
+  const email = computed(() => user.value?.email || '')
 
   const setUser = (newUser: { id?: string; email?: string; name?: string } | null) => {
     user.value = newUser

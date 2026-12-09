@@ -311,7 +311,7 @@ const urlSuccessMessage = ref('')
 watch(
   () => matchDetail.value.missingKeywords,
   (missing) => {
-    selectedKeywordsToAdd.value = [...missing]
+    selectedKeywordsToAdd.value = selectedKeywordsToAdd.value.filter(k => missing.includes(k))
   },
   { immediate: true }
 )
