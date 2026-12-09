@@ -195,12 +195,13 @@ export function useResume() {
   const state = useState<ResumeSnapshot>('resume_state', () => createInitialState())
   const history = useState<ResumeSnapshot[]>('resume_history', () => [])
   const isInitialized = useState<boolean>('resume_store_initialized', () => false)
+  const { user } = useUser()
+  const storageKey = () => `${STORAGE_KEY}_${user.value?.id || 'guest'}`
 
   const saveToStorage = () => {
     if (import.meta.client) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.value))
-        localStorage.setItem('resume_uploaded', state.value.hasUploaded ? 'true' : 'false')
+        localStorage.setItem(storageKey(), JSON.stringify(state.value))
       } catch (err) {
         console.warn('Failed to save resume state to localStorage', err)
       }
@@ -210,14 +211,16 @@ export function useResume() {
   const loadFromStorage = () => {
     if (import.meta.client) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY)
+        const raw = localStorage.getItem(storageKey())
+        state.value = createInitialState()
+        history.value = []
         if (raw) {
           const parsed = JSON.parse(raw)
           if (parsed && typeof parsed === 'object') {
             state.value = {
               fileName: parsed.fileName || state.value.fileName,
               targetRole: parsed.targetRole || state.value.targetRole,
-              hasUploaded: parsed.hasUploaded ?? (localStorage.getItem('resume_uploaded') === 'true'),
+              hasUploaded: !!parsed.hasUploaded,
               candidateName: parsed.candidateName || state.value.candidateName,
               contactInfo: parsed.contactInfo || state.value.contactInfo,
               clearance: parsed.clearance || state.value.clearance,
@@ -227,10 +230,6 @@ export function useResume() {
               addedKeywords: Array.isArray(parsed.addedKeywords) ? parsed.addedKeywords : [],
               savedJobs: Array.isArray(parsed.savedJobs) ? parsed.savedJobs : getDefaultSavedJobs()
             }
-          }
-        } else {
-          if (localStorage.getItem('resume_uploaded') === 'true') {
-            state.value.hasUploaded = true
           }
         }
       } catch (err) {
