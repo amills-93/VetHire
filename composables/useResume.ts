@@ -51,6 +51,7 @@ export interface ResumeSnapshot {
 }
 
 const STORAGE_KEY = 'vethire_resume_store_v1'
+const ADDED_KEYWORDS_BULLET_ID = 'added-keywords'
 
 function getDefaultSections(): ResumeSection[] {
   return [
@@ -390,6 +391,26 @@ export function useResume() {
     saveToStorage()
   }
 
+  // Write added keywords into the resume itself so they show on the resume
+  // page, in the exported PDF, and in the score.
+  const syncKeywordBullet = () => {
+    const keywords = state.value.addedKeywords
+    let section = state.value.sections.find(s => /skill|competenc/i.test(s.title))
+    if (!section) {
+      if (keywords.length === 0) return
+      section = { id: 'skills', title: 'Core Competencies', bullets: [] }
+      state.value.sections.push(section)
+    }
+    const existing = section.bullets.find(b => b.id === ADDED_KEYWORDS_BULLET_ID)
+    if (keywords.length === 0) {
+      section.bullets = section.bullets.filter(b => b.id !== ADDED_KEYWORDS_BULLET_ID)
+    } else if (existing) {
+      existing.current = keywords.join(' • ')
+    } else {
+      section.bullets.push({ id: ADDED_KEYWORDS_BULLET_ID, original: '', current: keywords.join(' • ') })
+    }
+  }
+
   const addKeywords = (newKeywords: string[]) => {
     recordHistory()
     for (const kw of newKeywords) {
@@ -397,6 +418,7 @@ export function useResume() {
         state.value.addedKeywords.push(kw)
       }
     }
+    syncKeywordBullet()
     saveToStorage()
   }
 

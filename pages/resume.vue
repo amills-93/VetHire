@@ -92,7 +92,7 @@
                   v-if="showOriginalDiff && isModified(bullet)"
                   class="mt-1 pt-1 border-t border-vh-green-subtle text-[11px] text-neutral-500 italic"
                 >
-                  Original: {{ bullet.original }}
+                  Original: {{ bullet.original || "(new — added from job match)" }}
                 </div>
               </div>
             </div>
