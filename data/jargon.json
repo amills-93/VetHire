@@ -1,0 +1,192 @@
+{
+  "ranks": [
+    {
+      "pattern": "\\bFirst Sergeant(\\s*/\\s*Operations NCOIC)?\\b",
+      "replacement": "Senior Operations Manager",
+      "category": "Translate rank to civilian leadership",
+      "why": "First Sergeant is military-specific; framing as Senior Operations Manager communicates executive responsibility."
+    },
+    {
+      "pattern": "\\bPlatoon Sergeant(\\s*/\\s*Squad Leader)?\\b",
+      "replacement": "Operations Team Lead",
+      "category": "Translate rank to civilian leadership",
+      "why": "Platoon Sergeant and Squad Leader correspond directly to civilian Team Lead or Operations Supervisor."
+    },
+    {
+      "pattern": "\\bFlight Chief\\b",
+      "replacement": "Director of Network Operations",
+      "category": "Translate rank to civilian leadership",
+      "why": "Flight Chief is an Air Force tier; framing as Director matches civilian executive parity."
+    },
+    {
+      "pattern": "\\bOperations NCOIC\\b",
+      "replacement": "Operations Director",
+      "category": "Translate rank to civilian leadership",
+      "why": "NCOIC is unclear to civilian HR; Operations Director clarifies your level of authority."
+    },
+    {
+      "pattern": "\\bSquad Leader\\b",
+      "replacement": "Team Supervisor",
+      "category": "Translate rank to civilian leadership",
+      "why": "Squad Leader translates directly to Team Supervisor in commercial organizations."
+    }
+  ],
+  "acronyms": [
+    {
+      "pattern": "\\bS-3 operational planning\\b",
+      "replacement": "cross-functional operations planning",
+      "category": "Demilitarize acronyms",
+      "why": "S-3 is staff jargon; civilian hiring managers scan for cross-functional operations planning."
+    },
+    {
+      "pattern": "\\bS-3\\b",
+      "replacement": "Operations & Strategy",
+      "category": "Demilitarize acronyms",
+      "why": "Military staff codes (S-1 through S-4) should be replaced with business functional department names."
+    },
+    {
+      "pattern": "\\bauthoring OPORD directives and contingency COAs\\b",
+      "replacement": "developing standard operating procedures (SOPs) and risk mitigation strategies",
+      "category": "Civilianize planning language",
+      "why": "OPORDs and COAs translate directly to corporate standard operating procedures and risk mitigation."
+    },
+    {
+      "pattern": "\\bOPORD\\b",
+      "replacement": "operational directive",
+      "category": "Demilitarize acronyms",
+      "why": "OPORD is tactical phrasing; operational directive is standard commercial terminology."
+    },
+    {
+      "pattern": "\\bCOAs\\b",
+      "replacement": "action plans",
+      "category": "Demilitarize acronyms",
+      "why": "Courses of Action (COAs) are civilianized as strategic action plans."
+    },
+    {
+      "pattern": "\\bcompany hand receipt valued at\\b",
+      "replacement": "enterprise equipment inventory valued at",
+      "category": "Clarify asset management",
+      "why": "Hand receipt is military supply terminology; enterprise inventory management is standard civilian phrasing."
+    },
+    {
+      "pattern": "\\bhand receipt\\b",
+      "replacement": "capital asset register",
+      "category": "Clarify asset management",
+      "why": "Hand receipt should be stated as capital asset register or equipment inventory."
+    },
+    {
+      "pattern": "\\bNCOER performance evaluations\\b",
+      "replacement": "performance appraisals and talent reviews",
+      "category": "Civilianize staff appraisals",
+      "why": "NCOER is service jargon; commercial HR uses employee performance appraisals."
+    },
+    {
+      "pattern": "\\bNCOER\\b",
+      "replacement": "performance appraisal",
+      "category": "Civilianize staff appraisals",
+      "why": "Replace NCOER with annual performance appraisal."
+    },
+    {
+      "pattern": "\\bEPBs/ACAs\\b",
+      "replacement": "annual performance appraisals",
+      "category": "Civilianize staff appraisals",
+      "why": "EPBs and ACAs are Air Force rating forms; civilian teams use performance appraisals."
+    },
+    {
+      "pattern": "\\bPMCS for a fleet of\\b",
+      "replacement": "preventive maintenance and fleet inspections for",
+      "category": "Clarify maintenance terms",
+      "why": "PMCS is civilianized as preventive maintenance inspections."
+    },
+    {
+      "pattern": "\\bnon-mission-capable rates\\b",
+      "replacement": "equipment downtime",
+      "category": "Use industry KPIs",
+      "why": "Civilian logistics and fleet management tracks equipment downtime rather than NMC rates."
+    },
+    {
+      "pattern": "\\bCIF\\b",
+      "replacement": "central logistics warehouse",
+      "category": "Demilitarize acronyms",
+      "why": "Central Issue Facility translates directly to central logistics warehouse."
+    },
+    {
+      "pattern": "\\bTDY travel vouchers\\b",
+      "replacement": "corporate travel expense accounts",
+      "category": "Civilianize administrative tasks",
+      "why": "TDY vouchers are civilianized as corporate travel expenses."
+    },
+    {
+      "pattern": "\\bpost-mission AAR protocols\\b",
+      "replacement": "post-incident retrospective reviews (AARs)",
+      "category": "Clarify audit terminology",
+      "why": "After Action Reviews are recognized in tech as post-incident retrospective reviews."
+    },
+    {
+      "pattern": "\\bAAR\\b",
+      "replacement": "post-project review",
+      "category": "Clarify audit terminology",
+      "why": "After Action Review translates to post-project review or retrospective."
+    },
+    {
+      "pattern": "\\bphysical training of\\b",
+      "replacement": "daily wellness and operational readiness for",
+      "category": "Demilitarize team management",
+      "why": "Physical training duties should be framed around health, safety, and readiness."
+    },
+    {
+      "pattern": "\\bSIPRNET/C4ISR under strict ROE protocols\\b",
+      "replacement": "secure mission-critical network infrastructure under stringent compliance standards",
+      "category": "Clarify IT infrastructure",
+      "why": "SIPRNET and C4ISR obscure high-level network operations; focus on secure infrastructure and compliance."
+    },
+    {
+      "pattern": "\\bCONUS and OCONUS\\b",
+      "replacement": "domestic and international",
+      "category": "Clarify geography",
+      "why": "CONUS and OCONUS are military acronyms for domestic and international territories."
+    },
+    {
+      "pattern": "\\bCommanded a company-sized element of\\b",
+      "replacement": "Directed an operational department of",
+      "category": "Demilitarize command phrasing",
+      "why": "Commanded sounds overly authoritarian; commercial leadership uses Directed or Led."
+    },
+    {
+      "pattern": "\\bSupervised troops during high-threat combat deployments\\b",
+      "replacement": "Led multidisciplinary teams in high-tempo operational environments",
+      "category": "Demilitarize combat phrasing",
+      "why": "De-escalate combat terminology into high-tempo, high-stakes operational management."
+    },
+    {
+      "pattern": "\\bRMF packages for 14 enclaves via eMASS; achieved full ATO from AO with zero CAT I findings at CCRI\\b",
+      "replacement": "NIST RMF security authorization packages for 14 networks and passed federal cybersecurity inspections with zero critical findings",
+      "category": "Clarify compliance frameworks",
+      "why": "Civilian teams understand NIST RMF; eMASS, ATO, AO, and CCRI are military-specific abbreviations."
+    },
+    {
+      "pattern": "\\bTCNO/MTO/CTO compliance; closed 2,300\\+ IAVAs/IAVBs\\b",
+      "replacement": "enterprise patch and vulnerability compliance; resolved 2,300+ cybersecurity vulnerabilities",
+      "category": "Translate cyber directives",
+      "why": "TCNO and IAVA are DoD orders; civilian companies understand vulnerability management and patching."
+    },
+    {
+      "pattern": "\\bACC/AFCYBER NOSC transition to SDN-based architecture; recognized by 16 AF/CC\\b",
+      "replacement": "enterprise network operations transition to software-defined networking (SDN); received executive commendation",
+      "category": "Translate organizational units",
+      "why": "AFCYBER and 16 AF/CC are military echelons; software-defined networking and executive commendation resonate with hiring managers."
+    },
+    {
+      "pattern": "\\bRated 7 TSgts/SSgts on EPBs/ACAs; 3x SNCO selected for SNCOA in-residence\\b",
+      "replacement": "Wrote annual performance reviews for 7 supervisors and mentored 3 team members into senior leadership programs",
+      "category": "Civilianize staff appraisals",
+      "why": "EPBs and SNCOA are military acronyms; people leadership and talent development are universally understood."
+    },
+    {
+      "pattern": "\\bLed 47-member flight sustaining AFNET backbone \\(NIPR/SIPR/JWICS\\) for 186 GSUs across 9 MAJCOMs; 99\\.997% uptime\\b",
+      "replacement": "Managed a 47-person team running a secure enterprise network for 186 sites across 9 regional commands, keeping 99.997% uptime",
+      "category": "Add measurable results",
+      "why": "Your metrics are strong; removing military acronyms highlights team scale, multi-site infrastructure, and high availability."
+    }
+  ]
+}

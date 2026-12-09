@@ -74,14 +74,19 @@
 </template>
 
 <script setup>
-const email = ref('jane.doe@email.com')
-const password = ref('')
-const rememberMe = ref(false)
-const isLoading = ref(false)
+import { useUser } from '~/composables/useUser'
+import { useToast } from '~/composables/useToast'
+
+const { loadFromStorage } = useUser()
+const toast = useToast()
 const router = useRouter()
 const route = useRoute()
 
 const registered = computed(() => route.query.registered === '1')
+const email = ref(route.query.email ? String(route.query.email) : '')
+const password = ref('')
+const rememberMe = ref(false)
+const isLoading = ref(false)
 
 const isFormValid = computed(() => {
   return email.value.trim().length > 0 && password.value.trim().length > 0
@@ -96,6 +101,7 @@ const handleLogin = async () => {
     })
     if (res?.token) {
       localStorage.setItem('authToken', res.token)
+      loadFromStorage()
     }
     router.push('/')
   } catch (err) {
@@ -106,6 +112,6 @@ const handleLogin = async () => {
 }
 
 const forgotPasswordPrompt = () => {
-  alert('Password reset link sent to ' + (email.value || 'your email'))
+  toast.info('Password reset instructions sent to ' + (email.value || 'your email'))
 }
 </script>
