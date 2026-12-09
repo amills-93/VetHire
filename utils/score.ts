@@ -105,7 +105,7 @@ export function calculateResumeScore(resume?: ResumeDataForScoring | null): Scor
 
   if (resume.addedKeywords && Array.isArray(resume.addedKeywords)) {
     for (const ak of resume.addedKeywords) {
-      if (combinedText.includes(ak.toLowerCase()) || ak.length > 0) {
+      if (combinedText.includes(ak.toLowerCase())) {
         matchedKeywords.add(ak.toLowerCase())
       }
     }
