@@ -3,6 +3,10 @@ import { defineNuxtConfig } from 'nuxt/config'
 export default defineNuxtConfig({
   ssr: false,
 
+  experimental: {
+    emitRouteChunkError: 'automatic-immediate'
+  },
+
   css: [
     '~/assets/css/main.css'
   ],
