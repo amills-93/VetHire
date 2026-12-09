@@ -189,7 +189,16 @@
                     >
                       Cancel
                     </button>
+                    <button
+                      @click="skipCurrentSuggestion"
+                      class="bg-white border border-neutral-400 hover:border-black text-neutral-700 px-3 py-1.5 text-xs transition-colors cursor-pointer"
+                    >
+                      Skip
+                    </button>
                   </div>
+                  <p v-if="inlineEditText.includes('[your')" class="text-[11px] text-vh-red">
+                    Replace the [bracketed text] with your own result to save, or skip to keep the original.
+                  </p>
                 </div>
               </div>
             </div>
